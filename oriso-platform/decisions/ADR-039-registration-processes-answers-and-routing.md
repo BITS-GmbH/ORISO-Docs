@@ -44,7 +44,11 @@ So the editor configures questions whose answers are thrown away. On the test in
 
 9. **A page can be conditional.** `when` holds rules and whether **all** or **any** of them must hold. A rule reads something asked on an **earlier page**: the main topic, the ticked topics, or the chosen options of a single or multiple choice question. Pages with topic choice, postcode, Beratungsstelle or the account are always shown, so a registration can never end without them.
 10. **The registration follows the answers live.** A page whose condition fails is skipped; the stepper, "Weiter" and "Zurück" only know the shown pages, and what the current page holds already counts. Answers of hidden pages are dropped by the Frontend and ignored again by the server.
-11. **Edited as one flowchart.** The pages hang on one line, top to bottom; a conditional page branches off to the side with its condition on the connector and rejoins the line. Blocks are edited inside their page, pages are inserted (plain or as a branch), moved and removed in the same view, and the routing rules sit below it. The preview follows the branches with the answers the admin gives in it.
+11. **Edited on a canvas.** Each page is a box showing what it asks; arrows show the way through. A conditional page sits to the side with its condition on top, the arrow branching to it and rejoining the main line after it. A page opens in a dialog to edit its blocks; pages are inserted (plain or as a branch), moved and removed on the canvas, and the routing rules sit below it. The layout follows the page order, so the registration stays a wizard the person can walk back through; boxes are not placed freely. The preview follows the branches with the answers the admin gives in it.
+
+### Opting in
+
+12a. **Nothing changes until an installation opts in.** Without a stored registration the Frontend keeps today's registration. The Frontend gets a switch like the Admin's `JOURNEYS_ENABLED`, and both become Helm values, so an installation turns the feature on deliberately. When older stored processes fold into the one registration on the next save, the Admin says so before saving.
 
 ### Answers
 
@@ -61,6 +65,7 @@ So the editor configures questions whose answers are thrown away. On the test in
 - The Frontend renders a process page by page (ORISO-Frontend#2333). `JourneyQuestionPager` (ORISO-Frontend#2417) can stay for the in-chat surveys.
 - UserService gains the `registration_answers` table, an endpoint for the counsellor view, a public journey endpoint without topic, and checks for pages, branches and routing rules. The journey storage needs no migration: `pages`, `when` and `agencyRules` are extra fields of the stored JSON.
 - Routing rules are applied by the Frontend. The server does not yet refuse a Beratungsstelle outside them, because the fallback depends on what is nearby.
+- Before the upstream pull requests: the switch and Helm values (decision 12a), a check that installations without a stored registration register exactly as today, removal of what the several-processes phase and the old journeys editor leave behind, and stories for the new components. Tracked in BITS-GmbH/ORISO-Admin#2.
 - The ADR-036 parts that nothing consumes (layers for the check-in, triggers, ratings, translation states, keywords, block profiles) stay in the code but are not shown in the registration editor.
 - DigiSucht's own registration (age, gender, reason, problems, main problem, postcode) runs as the registration flowchart on the test instance; its override in the DigiSucht frontend can go.
 
