@@ -27,7 +27,7 @@ So the editor configures questions whose answers are thrown away. On the test in
 1. **Plain words, one registration.** The Admin shows **the registration**: one flowchart of pages and the conditions between them, for every topic. There is no list of processes; what used to need a process of its own per topic is a branch on the topic. Links are entry points into the same flowchart with a preselected topic or Beratungsstelle. On board and arrival are "during" and "after the counselling" and stay hidden until something consumes them. The storage model (journeys) and its API are unchanged: the registration is the first Mailberatung journey, and older processes hand their topics and links to it on the next save.
 2. **Own place.** The registration gets its own settings tab **Registrierung**, next to Themen and Begrüßung. The journeys block leaves the Funktionszugriff tiles.
 
-### Processes and pages
+### Pages
 
 3. **The registration is a list of pages; a page holds blocks.** Blocks are platform steps and own questions. The admin decides how many pages there are, their headings, and which blocks sit on which page; blocks move between pages by drag and drop. This **replaces decision 41** (one question per screen) for the check-in: a page shows all its blocks at once. Username, password, consent and e-mail always form the last page.
 4. **Pages are stored beside the steps.** A journey gets an optional `pages` list: `[{ id, title, stepIds, when? }]`. The order of `phases.departure` follows the pages. A journey without `pages` shows every check-in step as a page of its own, so stored journeys stay valid.
@@ -48,12 +48,12 @@ So the editor configures questions whose answers are thrown away. On the test in
 
 ### Answers
 
-12. **Answers are kept with the conversation** (amends decisions 11 and 18). When the registration creates a session, UserService stores one frozen record for it (`registration_answers`): the process name, and per answer the question in all languages as it was at that moment and the chosen answer in all languages. Own questions, age, gender and the ticked topics are kept; hidden pages are not. Later edits to a question never change a stored record. Counsellors who may see the case read it in the profile as "Angaben aus der Registrierung". No new role, no new permission. The record is deleted with the session.
+12. **Answers are kept with the conversation** (amends decisions 11 and 18). When the registration creates a session, UserService stores one frozen record for it (`registration_answers`): the registration's name, and per answer the question in all languages as it was at that moment and the chosen answer in all languages. Own questions, age, gender and the ticked topics are kept; hidden pages are not. Later edits to a question never change a stored record. Counsellors who may see the case read it in the profile as "Angaben aus der Registrierung". No new role, no new permission. The record is deleted with the session.
 
 ### Routing
 
 13. **Language narrows by data that exists.** The languages of a Beratungsstelle are the languages of its counsellors (`consultant_language`). Nobody maintains a second list. If no Beratungsstelle near the postcode covers the chosen language, all nearby ones are offered with a note.
-14. **Routing rules by answers** (replaces the former "no free routing rules"). A process can hold `agencyRules: [{ id, when, agencyIds }]`: while a rule's condition holds, only its Beratungsstellen are offered. The condition uses the same rules as branches and may only read what is asked before the Beratungsstelle is chosen. Several holding rules narrow together. If they leave no Beratungsstelle near the postcode, all nearby ones are offered. The rule names Beratungsstellen directly; **Merkmale** on Beratungsstellen (for example "Angebot: Glücksspiel") remain the better model once lists grow, and are a separate decision.
+14. **Routing rules by answers** (replaces the former "no free routing rules"). The registration can hold `agencyRules: [{ id, when, agencyIds }]`: while a rule's condition holds, only its Beratungsstellen are offered. The condition uses the same rules as branches and may only read what is asked before the Beratungsstelle is chosen. Several holding rules narrow together. If they leave no Beratungsstelle near the postcode, all nearby ones are offered. The rule names Beratungsstellen directly; **Merkmale** on Beratungsstellen (for example "Angebot: Glücksspiel") remain the better model once lists grow, and are a separate decision.
 
 ### Opting in
 
