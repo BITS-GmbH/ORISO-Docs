@@ -24,27 +24,27 @@ So the editor configures questions whose answers are thrown away. On the test in
 
 ### Naming and place
 
-1. **Plain words.** In the Admin a journey's check-in is a **process** (German **Ablauf**). Topics and links are **entry points** (Einstiege). On board and arrival are "during" and "after the counselling" and stay hidden until something consumes them. The storage model (journeys) and its API are unchanged.
-2. **Own place.** The processes get their own settings tab **Registrierung**, next to Themen and Begrüßung. The journeys block leaves the Funktionszugriff tiles. The overview shows the registration as a flowchart: entry points, processes, access.
+1. **Plain words, one registration.** The Admin shows **the registration**: one flowchart of pages and the conditions between them, for every topic. There is no list of processes; what used to need a process of its own per topic is a branch on the topic. Links are entry points into the same flowchart with a preselected topic or Beratungsstelle. On board and arrival are "during" and "after the counselling" and stay hidden until something consumes them. The storage model (journeys) and its API are unchanged: the registration is the first Mailberatung journey, and older processes hand their topics and links to it on the next save.
+2. **Own place.** The registration gets its own settings tab **Registrierung**, next to Themen and Begrüßung. The journeys block leaves the Funktionszugriff tiles.
 
 ### Processes and pages
 
-3. **A process is a list of pages; a page holds blocks.** Blocks are platform steps and own questions. The admin decides how many pages there are, their headings, and which blocks sit on which page; blocks move between pages by drag and drop. This **replaces decision 41** (one question per screen) for the check-in: a page shows all its blocks at once. Username, password, consent and e-mail always form the last page.
+3. **The registration is a list of pages; a page holds blocks.** Blocks are platform steps and own questions. The admin decides how many pages there are, their headings, and which blocks sit on which page; blocks move between pages by drag and drop. This **replaces decision 41** (one question per screen) for the check-in: a page shows all its blocks at once. Username, password, consent and e-mail always form the last page.
 4. **Pages are stored beside the steps.** A journey gets an optional `pages` list: `[{ id, title, stepIds, when? }]`. The order of `phases.departure` follows the pages. A journey without `pages` shows every check-in step as a page of its own, so stored journeys stay valid.
 5. **Platform blocks fill the session's own fields.** Besides topic choice, postcode, Beratungsstelle and the account, a process can hold:
     - **Sprache**: the language of the counselling, see decision 13.
     - **Alter in Jahren**: a number, stored as the session's age.
     - **Geschlecht**: Männlich, Weiblich, Divers, Keine Angabe, stored as the session's gender.
     - **Weitere Themen**: the person ticks every topic that fits; they are stored as the session's topics.
-6. **Topics belong to a process.** In `/registrierung` each topic runs exactly one process; most topics share the default process. A topic in no process is link-only. A link names its own topics and its own process. Switched-off topics stay where they are but are no longer offered.
-7. **The topic may come later** (amends decision 36). Normally the topic choice is page 1 alone, because the topic picks the process. A process that asks something before the topic must run **every** topic of the registration, and no other process may hold one; Admin and server both refuse anything else. `/registration` then loads that process before any topic is known. When Weitere Themen comes before the topic choice, the topic choice offers only the ticked topics.
-8. **Platform level first, nothing layered.** Only the platform admin edits processes in this cut. Layers of Träger and Beratungsstelle (decisions 29 and 37) are not used for the check-in. Processes are per installation, not per tenant: two Träger on one installation share the registration until processes get a tenant scope.
+6. **Every offered topic runs the registration.** Switched-off topics are not offered. A link names its topics and, optionally, its Beratungsstelle; the pages they answer are skipped.
+7. **The topic may come later** (amends decision 36). The topic choice can sit on any page; before it, the registration can ask age, gender, the reason and the problems. When Weitere Themen comes before the topic choice, the topic choice offers only the ticked topics. The server still refuses a second registration journey that holds topics while one asks for the topic later, so stored data cannot split the registration again.
+8. **Platform level first, nothing layered.** Only the platform admin edits the registration in this cut. Layers of Träger and Beratungsstelle (decisions 29 and 37) are not used for the check-in. The registration is per installation, not per tenant: two Träger on one installation share it until it gets a tenant scope.
 
 ### Branches
 
 9. **A page can be conditional.** `when` holds rules and whether **all** or **any** of them must hold. A rule reads something asked on an **earlier page**: the main topic, the ticked topics, or the chosen options of a single or multiple choice question. Pages with topic choice, postcode, Beratungsstelle or the account are always shown, so a registration can never end without them.
 10. **The registration follows the answers live.** A page whose condition fails is skipped; the stepper, "Weiter" and "Zurück" only know the shown pages, and what the current page holds already counts. Answers of hidden pages are dropped by the Frontend and ignored again by the server.
-11. **Edited as a flowchart.** The process page has two views: the page list, where blocks are edited, and **Verzweigungen**, a flowchart with the main line and conditional pages as side branches that rejoin. Pages can be moved, inserted as a branch or removed there; each condition is edited on its branch. The preview follows the branches with the answers the admin gives in it.
+11. **Edited as one flowchart.** The pages hang on one line, top to bottom; a conditional page branches off to the side with its condition on the connector and rejoins the line. Blocks are edited inside their page, pages are inserted (plain or as a branch), moved and removed in the same view, and the routing rules sit below it. The preview follows the branches with the answers the admin gives in it.
 
 ### Answers
 
@@ -62,11 +62,11 @@ So the editor configures questions whose answers are thrown away. On the test in
 - UserService gains the `registration_answers` table, an endpoint for the counsellor view, a public journey endpoint without topic, and checks for pages, branches and routing rules. The journey storage needs no migration: `pages`, `when` and `agencyRules` are extra fields of the stored JSON.
 - Routing rules are applied by the Frontend. The server does not yet refuse a Beratungsstelle outside them, because the fallback depends on what is nearby.
 - The ADR-036 parts that nothing consumes (layers for the check-in, triggers, ratings, translation states, keywords, block profiles) stay in the code but are not shown in the registration editor.
-- DigiSucht's own registration (age, gender, reason, problems, main problem, postcode) runs as one process on the test instance; its override in the DigiSucht frontend can go.
+- DigiSucht's own registration (age, gender, reason, problems, main problem, postcode) runs as the registration flowchart on the test instance; its override in the DigiSucht frontend can go.
 
 ## How we check it
 
 - Unit tests in Admin, Frontend and UserService cover the page model, the order rules, topic later, conditions (all and any, earlier pages only, pages that must show), copies of a process with their conditions, routing rules, hidden answers and the frozen record.
-- On the test instance: the DigiSucht process asks age, gender, reason, problems and the main problem on page 1; the main problem offers only the ticked problems; the counsellor of the matched Beratungsstelle sees all answers in the profile.
+- On the test instance: the DigiSucht registration asks age, gender, reason, problems and the main problem on page 1; the main problem offers only the ticked problems; the counsellor of the matched Beratungsstelle sees all answers in the profile.
 - Branch: a page "Für Angehörige" with the condition "reason is Angehörige/r or Elternteil" appears and disappears live with the answer, "Weiter" skips it otherwise, and its answer is not stored when it was hidden.
 - Routing: a rule "if Glücksspiele is ticked, only Beratungsstelle X" offers only X near the postcode, and all nearby ones when X is not nearby. Choosing Turkish matches a Beratungsstelle with a Turkish-speaking counsellor; a language nobody covers matches without language and shows the note.
