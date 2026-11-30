@@ -1,4 +1,4 @@
-# ADR-039: Registration processes, branches, answers on the profile, routing by answers
+# ADR-039: The registration as one flowchart, answers on the profile, routing by answers
 
 - **Status:** Proposed for product and engineering review, 30 November 2026 (BITS GmbH, DigiSucht).
 - **Decision owner:** Frank Gerhardt (product owner); proposed by Florian Wenzel and Karl Lober (BITS GmbH).
@@ -31,7 +31,7 @@ So the editor configures questions whose answers are thrown away. On the test in
 
 3. **The registration is a list of pages; a page holds blocks.** Blocks are platform steps and own questions. The admin decides how many pages there are, their headings, and which blocks sit on which page; blocks move between pages by drag and drop. This **replaces decision 41** (one question per screen) for the check-in: a page shows all its blocks at once. Username, password, consent and e-mail always form the last page.
 4. **Pages are stored beside the steps.** A journey gets an optional `pages` list: `[{ id, title, stepIds, when? }]`. The order of `phases.departure` follows the pages. A journey without `pages` shows every check-in step as a page of its own, so stored journeys stay valid.
-5. **Platform blocks fill the session's own fields.** Besides topic choice, postcode, Beratungsstelle and the account, a process can hold:
+5. **Platform blocks fill the session's own fields.** Besides topic choice, postcode, Beratungsstelle and the account, the registration can hold:
     - **Sprache**: the language of the counselling, see decision 13.
     - **Alter in Jahren**: a number, stored as the session's age.
     - **Geschlecht**: Männlich, Weiblich, Divers, Keine Angabe, stored as the session's gender.
@@ -62,7 +62,7 @@ So the editor configures questions whose answers are thrown away. On the test in
 ## Consequences
 
 - The Admin, Frontend and UserService parts run on the BITS test instance (branches `feat/registration-view` of BITS-GmbH/ORISO-Admin, `feat/registration-process` of BITS-GmbH/ORISO-Frontend, `feat/public-journey-pages` of BITS-GmbH/ORISO-UserService). The journeys editor in Funktionszugriff goes away.
-- The Frontend renders a process page by page (ORISO-Frontend#2333). `JourneyQuestionPager` (ORISO-Frontend#2417) can stay for the in-chat surveys.
+- The Frontend renders the registration page by page (ORISO-Frontend#2333). `JourneyQuestionPager` (ORISO-Frontend#2417) can stay for the in-chat surveys.
 - UserService gains the `registration_answers` table, an endpoint for the counsellor view, a public journey endpoint without topic, and checks for pages, branches and routing rules. The journey storage needs no migration: `pages`, `when` and `agencyRules` are extra fields of the stored JSON.
 - Routing rules are applied by the Frontend. The server does not yet refuse a Beratungsstelle outside them, because the fallback depends on what is nearby.
 - Before the upstream pull requests: the switch and Helm values (decision 15), a check that installations without a stored registration register exactly as today, removal of what the several-processes phase and the old journeys editor leave behind, and stories for the new components. Tracked in BITS-GmbH/ORISO-Admin#2.
@@ -71,7 +71,7 @@ So the editor configures questions whose answers are thrown away. On the test in
 
 ## How we check it
 
-- Unit tests in Admin, Frontend and UserService cover the page model, the order rules, topic later, conditions (all and any, earlier pages only, pages that must show), copies of a process with their conditions, routing rules, hidden answers and the frozen record.
+- Unit tests in Admin, Frontend and UserService cover the page model, the order rules, topic later, conditions (all and any, earlier pages only, pages that must show), copies of a registration with their conditions, routing rules, hidden answers and the frozen record.
 - On the test instance: the DigiSucht registration asks age, gender, reason, problems and the main problem on page 1; the main problem offers only the ticked problems; the counsellor of the matched Beratungsstelle sees all answers in the profile.
 - Branch: a page "Für Angehörige" with the condition "reason is Angehörige/r or Elternteil" appears and disappears live with the answer, "Weiter" skips it otherwise, and its answer is not stored when it was hidden.
 - Routing: a rule "if Glücksspiele is ticked, only Beratungsstelle X" offers only X near the postcode, and all nearby ones when X is not nearby. Choosing Turkish matches a Beratungsstelle with a Turkish-speaking counsellor; a language nobody covers matches without language and shows the note.
