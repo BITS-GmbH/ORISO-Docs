@@ -61,8 +61,8 @@ So the editor configures questions whose answers are thrown away. On the test in
     - **Beratungsstelle finden**: the person enters the postcode and chooses one of the matching centres, in one block. A stored registration with the old pair turns into this block.
     - **Postleitzahl (Statistik)**: asks only the person's postcode; it finds and filters nothing. Where "Beratungsstelle finden" asks the postcode already, it is left out.
     - **Beratungsstellen-Liste**: the topic's centres without a postcode, either all of them or only those without a postcode (nationwide, online); with exactly one centre it can choose it at once. Without a postcode block, the chosen centre's postcode is stored, or the person is asked when the centre has none.
-    The fixed pair rule goes; saving shows hints instead: no block fixes a centre, both centre blocks are present, no "Postleitzahl (Statistik)".
-17. **A centre's own link asks the person's postcode.** On a link with a preselected centre, including old `?aid=` links, the centre blocks are left out and "Postleitzahl (Statistik)" is asked, required, with "Wo wohnen Sie? Ihre Beratungsstelle bleibt {centre}." If the registration has no such block, a standard page asks it. The enquiry always stays with the link's centre. The postcode is stored with the session as today and shown in the case info for every consulting type; `00000` stays reserved for the anonymous Live Chat guest.
+    The fixed pair rule goes; saving shows hints instead: no block fixes a centre, both centre blocks are present.
+17. **A centre's own link asks the person's postcode.** On a link with a preselected centre, including old `?aid=` links, the centre blocks are left out and "Postleitzahl (Statistik)" is asked, required. If the registration has no such block, a standard page asks "Wo wohnen Sie?". The enquiry always stays with the link's centre. The postcode is stored with the session as today and shown in the case info for every consulting type; `00000` stays reserved for the anonymous Live Chat guest.
 
 ### Opting in
 
