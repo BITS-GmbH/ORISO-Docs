@@ -2,7 +2,7 @@
 
 - **Status:** Proposed for product and engineering review, 30 November 2026.
 - **Date:** 2026-11-30
-- **Decision owners:** Björn and Christine (technical product owners).
+- **Decision owners:** Björn Ludwig and Christine Bussian (technical product owners).
 - **Amends:** [ADR-036](ADR-036-configurable-conversation-modules-and-one-question-model.md) part E (journeys), decisions 11, 18, 29, 30, 36, 37 and 41, for the check-in of Mailberatung (`AGENCY_COUNSELLING`).
 - **Issues:** epic [ORISO-Admin#1565](https://github.com/OpenResilienceInitiative/ORISO-Admin/issues/1565), [ORISO-Frontend#2333](https://github.com/OpenResilienceInitiative/ORISO-Frontend/issues/2333), [ORISO-UserService#1789](https://github.com/OpenResilienceInitiative/ORISO-UserService/issues/1789), [ORISO-Frontend#2526](https://github.com/OpenResilienceInitiative/ORISO-Frontend/issues/2526), [ORISO-Frontend#2527](https://github.com/OpenResilienceInitiative/ORISO-Frontend/issues/2527).
 
