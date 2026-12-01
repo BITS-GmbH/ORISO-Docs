@@ -58,16 +58,16 @@ So the editor configures questions whose answers are thrown away. Walking throug
 
 ### Finding the Beratungsstelle and the postcode
 
-16. **Three blocks instead of the postcode and centre pair** (ORISO-Frontend#2526, amends ADR-036 decisions 24, 30 and 36):
+15. **Three blocks instead of the postcode and centre pair** (ORISO-Frontend#2526, amends ADR-036 decisions 24, 30 and 36):
     - **Beratungsstelle finden**: the person enters the postcode and chooses one of the matching centres, in one block. A stored registration with the old pair turns into this block.
     - **Postleitzahl (Statistik)**: asks only the person's postcode; it finds and filters nothing. Where "Beratungsstelle finden" asks the postcode already, it is left out.
     - **Beratungsstellen-Liste**: the topic's centres without a postcode, either all of them or only those without a postcode (nationwide, online); with exactly one centre it can choose it at once. Without a postcode block, the chosen centre's postcode is stored, or the person is asked when the centre has none.
     The fixed pair rule goes; saving shows hints instead: no block fixes a centre, both centre blocks are present.
-17. **A centre's own link asks the person's postcode.** On a link with a preselected centre, including old `?aid=` links, the centre blocks are left out and "Postleitzahl (Statistik)" is asked, required. If the registration has no such block, a standard page asks "Wo wohnen Sie?". The enquiry always stays with the link's centre. The postcode is stored with the session as today and shown in the case info for every consulting type; `00000` stays reserved for the anonymous Live Chat guest.
+16. **A centre's own link asks the person's postcode.** On a link with a preselected centre, including old `?aid=` links, the centre blocks are left out and "Postleitzahl (Statistik)" is asked, required. If the registration has no such block, a standard page asks "Wo wohnen Sie?". The enquiry always stays with the link's centre. The postcode is stored with the session as today and shown in the case info for every consulting type; `00000` stays reserved for the anonymous Live Chat guest.
 
 ### Opting in
 
-15. **Nothing changes until an installation opts in.** Without a stored registration the Frontend keeps today's registration. The Frontend gets a switch like the Admin's `JOURNEYS_ENABLED`, and both become Helm values, so an installation turns the feature on deliberately. When older stored processes fold into the one registration on the next save, the Admin says so before saving.
+17. **Nothing changes until an installation opts in.** Without a stored registration the Frontend keeps today's registration. The Frontend gets a switch like the Admin's `JOURNEYS_ENABLED`, and both become Helm values, so an installation turns the feature on deliberately. When older stored processes fold into the one registration on the next save, the Admin says so before saving.
 
 ## Consequences
 
@@ -75,7 +75,7 @@ So the editor configures questions whose answers are thrown away. Walking throug
 - The Frontend renders the registration page by page (ORISO-Frontend#2333). `JourneyQuestionPager` (ORISO-Frontend#2417) can stay for the in-chat surveys.
 - UserService gains the `registration_answers` table, an endpoint for the counsellor view, a public journey endpoint without topic, and checks for pages, branches and routing rules. The journey storage needs no migration: `pages`, `when` and `agencyRules` are extra fields of the stored JSON.
 - Routing rules are applied by the Frontend. The server does not yet refuse a Beratungsstelle outside them, because the fallback depends on what is nearby.
-- Before the upstream pull requests: the switch and Helm values (decision 15), a check that installations without a stored registration register exactly as today, removal of what the several-processes phase and the old journeys editor leave behind, and stories for the new components.
+- Before the upstream pull requests: the switch and Helm values (decision 17), a check that installations without a stored registration register exactly as today, removal of what the several-processes phase and the old journeys editor leave behind, and stories for the new components.
 - The ADR-036 parts that nothing consumes (layers for the check-in, triggers, ratings, translation states, keywords, block profiles) stay in the code but are not shown in the registration editor.
 - Installations that replaced the registration in their own frontend for questions like these can configure it instead.
 
