@@ -108,9 +108,9 @@ So the editor configures questions whose answers are thrown away. Walking throug
 
 ## Open questions
 
-1. Should routing rules name Beratungsstellen directly (now) or read Merkmale (later), and when?
-2. Language with no match nearby: offer all nearby (now) or a Beratungsstelle nationwide?
-3. Does the registration need a tenant scope before Träger on a shared installation use it?
+1. **How a routing rule picks its Beratungsstellen.** Decision 19 lets the admin name them one by one. Once many centres offer the same thing, tags on Beratungsstellen for what they offer ("Merkmale", for example "Angebot: Glücksspiel") would let a rule say "only centres with this tag" instead. Is naming centres enough for this cut, and are tags wanted later?
+2. **No counsellor nearby speaks the chosen language.** Decision 18 then offers all nearby centres with a note. Should the registration instead offer a centre elsewhere, or nationwide, that does speak it?
+3. **One registration per installation or per Träger.** Decision 9 gives every Träger on a shared installation the same registration, edited by the platform admin. Is that acceptable until a tenant scope exists, or must each Träger get its own before this goes live?
 
 ## How we check it
 
