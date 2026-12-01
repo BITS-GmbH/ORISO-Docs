@@ -1,6 +1,6 @@
 # ADR-039: The registration as one flowchart, answers on the profile, routing by answers
 
-- **Status:** Proposed for product and engineering review, 30 November 2026 (BITS GmbH, DigiSucht).
+- **Status:** Proposed for product and engineering review, 30 November 2026.
 - **Decision owners:** Björn and Christine (technical product owners); reviewed with Frank Gerhardt (development). Proposed by Florian Wenzel and Karl Lober (BITS GmbH).
 - **Amends:** [ADR-036](ADR-036-configurable-conversation-modules-and-one-question-model.md) part E (journeys), decisions 11, 18, 29, 30, 36, 37 and 41, for the check-in of Mailberatung (`AGENCY_COUNSELLING`).
 - **Issues:** epic [ORISO-Admin#1565](https://github.com/OpenResilienceInitiative/ORISO-Admin/issues/1565), [ORISO-Frontend#2333](https://github.com/OpenResilienceInitiative/ORISO-Frontend/issues/2333), [ORISO-UserService#1789](https://github.com/OpenResilienceInitiative/ORISO-UserService/issues/1789), [ORISO-Frontend#2526](https://github.com/OpenResilienceInitiative/ORISO-Frontend/issues/2526), [ORISO-Frontend#2527](https://github.com/OpenResilienceInitiative/ORISO-Frontend/issues/2527).
@@ -13,18 +13,18 @@ ADR-036 part E describes journeys with three phases (check-in, on board, arrival
 - Answers are not stored and never reach a counsellor (ORISO-UserService#1789).
 - Answers cannot influence which Beratungsstelle is matched (ADR-036 decision 30).
 
-So the editor configures questions whose answers are thrown away. On the test instance (DigiSucht, ORISO 2.0.18) we walked through the editor with the platform admin and found more problems:
+So the editor configures questions whose answers are thrown away. Walking through the editor with a platform admin (ORISO 2.0.18) showed more problems:
 
 - The travel metaphor (Reisen, Check-in, An Bord, Ankunft, Ziele) has to be translated back into plain words on every screen; admins think in "registration", "during" and "after the counselling".
 - The editor sits inside a tile of Funktionszugriff, which is about permissions, not content.
 - Most topics share one registration, but the editor shows them one by one, and "one question per screen" (decision 41) makes even a short registration a long wizard.
-- DigiSucht's live registration (suchtberatung.digital) asks age, gender, the reason for the enquiry and every problem that applies before it asks for the main problem. "Topic first" (decision 36) cannot express that, and there is no way to ask relatives something else than people affected themselves.
+- An addiction counselling registration typically asks age, gender, the reason for the enquiry and every problem that applies before it asks for the main problem. "Topic first" (decision 36) cannot express that, and there is no way to ask relatives something else than people affected themselves.
 
 ## Decision
 
 ### Naming and place
 
-1. **Plain words, one registration.** The Admin shows **the registration**: one flowchart of pages and the conditions between them, for every topic. There is no list of processes; what used to need a process of its own per topic is a branch on the topic. Links are entry points into the same flowchart with a preselected topic or Beratungsstelle. On board and arrival are "during" and "after the counselling" and stay hidden until something consumes them. The storage model (journeys) and its API are unchanged: the registration is the first Mailberatung journey, and older processes hand their topics and links to it on the next save.
+1. **Plain words, one registration.** The Admin shows **the registration**: one flowchart of pages and the conditions between them, for every topic. There is no list of processes; what used to need a process of its own per topic is a branch on the topic. Links are entry points into the same flowchart with a preselected topic or Beratungsstelle; the canvas can show the registration as one link sees it. On board and arrival are "during" and "after the counselling" and stay hidden until something consumes them. The storage model (journeys) and its API are unchanged: the registration is the first Mailberatung journey, and older processes hand their topics and links to it on the next save.
 2. **Own place.** The registration gets its own settings tab **Registrierung**, next to Themen and Begrüßung. The journeys block leaves the Funktionszugriff tiles.
 
 ### Pages
@@ -44,7 +44,7 @@ So the editor configures questions whose answers are thrown away. On the test in
 
 9. **A page can be conditional.** `when` holds rules and whether **all** or **any** of them must hold. A rule reads something asked on an **earlier page**: the main topic, the ticked topics, or the chosen options of a single or multiple choice question. Pages with topic choice, postcode, Beratungsstelle or the account are always shown, so a registration can never end without them.
 10. **The registration follows the answers live.** A page whose condition fails is skipped; the stepper, "Weiter" and "Zurück" only know the shown pages, and what the current page holds already counts. Answers of hidden pages are dropped by the Frontend and ignored again by the server.
-11. **Edited on a canvas.** Each page is a box showing what it asks; arrows show the way through. A conditional page sits to the side with its condition on top, the arrow branching to it and rejoining the main line after it. A page opens in a dialog to edit its blocks; pages are inserted (plain or as a branch), moved and removed on the canvas, and the routing rules sit below it. The layout follows the page order, so the registration stays a wizard the person can walk back through; boxes are not placed freely. The preview follows the branches with the answers the admin gives in it.
+11. **Edited on a canvas.** Each page is a box showing what it asks; arrows show the way through. A conditional page sits to the side with its condition on top, the arrow branching to it and rejoining the main line after it. A page opens in a dialog to edit its blocks; pages are inserted (plain or as a branch), moved and removed on the canvas, and the routing rules sit below it. The layout follows the page order, so the registration stays a wizard the person can walk back through; boxes are not placed freely. The preview follows the branches with the answers the admin gives in it. A view selector shows the registration as one link sees it: pages the link skips are greyed out, blocks it leaves out are struck through, and the postcode page it adds is drawn in. The links are listed with their full address and a copy button.
 
 ### Answers
 
@@ -70,17 +70,17 @@ So the editor configures questions whose answers are thrown away. On the test in
 
 ## Consequences
 
-- The Admin, Frontend and UserService parts run on the BITS test instance (branches `feat/registration-view` of BITS-GmbH/ORISO-Admin, `feat/registration-process` of BITS-GmbH/ORISO-Frontend, `feat/public-journey-pages` of BITS-GmbH/ORISO-UserService). The journeys editor in Funktionszugriff goes away.
+- The Admin gets the Registrierung tab with the canvas; the journeys editor in Funktionszugriff goes away.
 - The Frontend renders the registration page by page (ORISO-Frontend#2333). `JourneyQuestionPager` (ORISO-Frontend#2417) can stay for the in-chat surveys.
 - UserService gains the `registration_answers` table, an endpoint for the counsellor view, a public journey endpoint without topic, and checks for pages, branches and routing rules. The journey storage needs no migration: `pages`, `when` and `agencyRules` are extra fields of the stored JSON.
 - Routing rules are applied by the Frontend. The server does not yet refuse a Beratungsstelle outside them, because the fallback depends on what is nearby.
-- Before the upstream pull requests: the switch and Helm values (decision 15), a check that installations without a stored registration register exactly as today, removal of what the several-processes phase and the old journeys editor leave behind, and stories for the new components. Tracked in BITS-GmbH/ORISO-Admin#2.
+- Before the upstream pull requests: the switch and Helm values (decision 15), a check that installations without a stored registration register exactly as today, removal of what the several-processes phase and the old journeys editor leave behind, and stories for the new components.
 - The ADR-036 parts that nothing consumes (layers for the check-in, triggers, ratings, translation states, keywords, block profiles) stay in the code but are not shown in the registration editor.
-- DigiSucht's own registration (age, gender, reason, problems, main problem, postcode) runs as the registration flowchart on the test instance; its override in the DigiSucht frontend can go.
+- Installations that replaced the registration in their own frontend for questions like these can configure it instead.
 
 ## How we check it
 
 - Unit tests in Admin, Frontend and UserService cover the page model, the order rules, topic later, conditions (all and any, earlier pages only, pages that must show), copies of a registration with their conditions, routing rules, hidden answers and the frozen record.
-- On the test instance: the DigiSucht registration asks age, gender, reason, problems and the main problem on page 1; the main problem offers only the ticked problems; the counsellor of the matched Beratungsstelle sees all answers in the profile.
+- End to end: an addiction counselling registration asks age, gender, reason, problems and the main problem on page 1; the main problem offers only the ticked problems; the counsellor of the matched Beratungsstelle sees all answers in the profile.
 - Branch: a page "Für Angehörige" with the condition "reason is Angehörige/r or Elternteil" appears and disappears live with the answer, "Weiter" skips it otherwise, and its answer is not stored when it was hidden.
 - Routing: a rule "if Glücksspiele is ticked, only Beratungsstelle X" offers only X near the postcode, and all nearby ones when X is not nearby. Choosing Turkish matches a Beratungsstelle with a Turkish-speaking counsellor; a language nobody covers matches without language and shows the note.
