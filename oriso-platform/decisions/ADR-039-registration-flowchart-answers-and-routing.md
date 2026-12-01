@@ -82,7 +82,10 @@ So the editor configures questions whose answers are thrown away. Walking throug
 
 ### Routing
 
-18. **Language narrows by data that exists.** The languages of a Beratungsstelle are the languages of its counsellors (`consultant_language`). Nobody maintains a second list. If no Beratungsstelle near the postcode covers the chosen language, all nearby ones are offered with a note.
+18. **Language narrows by data that exists.** The centre search always matches the topic, near the postcode, as today. Language comes on top only when the registration holds the Sprache block and the person picks a language rather than "no preference".
+    - The languages of a Beratungsstelle are the languages of its counsellors (`consultant_language`). Nobody maintains a second list.
+    - Of the centres the topic search returns, only those with a counsellor speaking the chosen language are offered. If none does, all of them are offered with a note, so the person is never left without a centre.
+    - Like routing rules (decision 19), the Frontend applies it; the server does not check the language of the chosen centre.
 19. **Routing rules by answers.** The registration can hold `agencyRules: [{ id, when, agencyIds }]`: while a rule's condition holds, only its Beratungsstellen are offered. The condition uses the same rules as branches and may only read what is asked before the Beratungsstelle is chosen.
     - Order: a link's preselected centre wins, then the routing rules narrow, then the language. Several holding rules narrow together. If they leave no Beratungsstelle near the postcode, all nearby ones are offered.
     - A rule naming a Beratungsstelle that no longer exists or is offline offers nothing for it; the Admin shows such names as missing.
